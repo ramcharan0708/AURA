@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura — Daily Character Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #15131f;
+    --night-2: #1d1a2b;
+    --panel: #221f33;
+    --line: #363150;
+    --parchment: #ede6d6;
+    --parchment-dim: #b8b0a0;
+    --gold: #c9a227;
+    --gold-bright: #e8c34f;
+    --teal: #4e8098;
+    --coral: #e4572e;
+    --success: #7fb069;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% -10%, #2a2440 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 10%, #1a2f38 0%, transparent 45%),
+      var(--night);
+    color:var(--parchment);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  /* ---- Header / Character card ---- */
+  .charcard{
+    background:linear-gradient(155deg,var(--panel),var(--night-2));
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .charcard::before{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 85% -20%, rgba(201,162,39,0.15), transparent 60%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 4px;
+  }
+  h1{
+    font-family:'Cinzel',serif;
+    font-size:28px;
+    font-weight:600;
+    margin:0 0 14px;
+    color:var(--parchment);
+    letter-spacing:.01em;
+  }
+  .statrow{display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+  .lvlbadge{
+    width:56px;height:56px;border-radius:50%;
+    border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cinzel',serif; font-weight:700; font-size:20px;
+    color:var(--gold-bright);
+    background:radial-gradient(circle,rgba(201,162,39,.18),transparent 70%);
+    flex-shrink:0;
+  }
+  .xpblock{flex:1; min-width:160px;}
+  .xplabel{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--parchment-dim);
+    display:flex; justify-content:space-between; margin-bottom:5px;
+  }
+  .xpbar{height:8px; border-radius:5px; background:#131020; overflow:hidden; border:1px solid var(--line);}
+  .xpfill{height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); border-radius:5px; transition:width .5s ease;}
+  .streakblock{
+    display:flex; align-items:center; gap:7px;
+    font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--coral);
+    padding:8px 12px; border:1px solid rgba(228,87,46,.35); border-radius:8px;
+    background:rgba(228,87,46,.08);
+  }
+  .streakblock b{font-size:17px; font-weight:700;}
+
+  /* ---- Section label ---- */
+  .section-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--parchment-dim);
+    margin:34px 0 12px; display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after{content:""; flex:1; height:1px; background:var(--line);}
+
+  /* ---- Quest cards ---- */
+  .quest{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 16px 16px 18px;
+    margin-bottom:12px;
+    display:flex; gap:14px; align-items:flex-start;
+    transition:border-color .25s, background .25s;
+    position:relative;
+  }
+  .quest.done{
+    border-color:rgba(127,176,105,.5);
+    background:linear-gradient(155deg, rgba(127,176,105,.10), var(--panel));
+  }
+  .quest-check{
+    width:26px;height:26px;border-radius:50%;
+    border:2px solid var(--line);
+    flex-shrink:0; margin-top:2px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--night-2);
+    transition:all .2s;
+    font-size:14px;
+    user-select:none;
+  }
+  .quest.done .quest-check{
+    background:var(--success); border-color:var(--success); color:var(--night);
+  }
+  .quest-body{flex:1;}
+  .quest-title{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600; font-size:19px; margin:0 0 3px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .quest-icon{font-size:17px;}
+  .quest-desc{font-size:13.5px; color:var(--parchment-dim); line-height:1.5; margin:0 0 10px;}
+  .quest-xp{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--gold);
+    letter-spacing:.04em;
+  }
+  .quest-extra{margin-top:10px;}
+
+  /* study timer */
+  .timer-row{display:flex; align-items:center; gap:10px; margin-top:8px;}
+  .timer-display{
+    font-family:'JetBrains Mono',monospace; font-size:22px; color:var(--gold-bright);
+    min-width:80px;
+  }
+  .btn{
+    font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600;
+    padding:7px 13px; border-radius:7px; border:1px solid var(--line);
+    background:var(--night-2); color:var(--parchment); cursor:pointer;
+    transition:all .15s;
+  }
+  .btn:hover{border-color:var(--gold); color:var(--gold-bright);}
+  .btn:disabled{opacity:.4; cursor:default;}
+  .btn-ghost{background:transparent;}
+
+  /* exercise list */
+  .exlist{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+  .exitem{
+    display:flex; align-items:center; gap:8px; font-size:13.5px;
+    padding:6px 9px; border-radius:6px; background:var(--night-2);
+    border:1px solid var(--line); cursor:pointer;
+  }
+  .exitem.checked{color:var(--success); border-color:rgba(127,176,105,.4);}
+  .exitem input{accent-color:var(--success);}
+
+  /* social mission */
+  .mission-box{
+    background:var(--night-2); border:1px dashed var(--line);
+    border-radius:8px; padding:10px 12px; margin-top:8px;
+    font-size:14px; font-family:'Cormorant Garamond',serif; font-style:italic;
+    color:var(--parchment);
+  }
+  .reroll{margin-top:8px;}
+
+  /* footer / today reward */
+  .daily-clear{
+    margin-top:22px; padding:16px; border-radius:12px;
+    text-align:center;
+    border:1px solid rgba(201,162,39,.4);
+    background:linear-gradient(155deg, rgba(201,162,39,.10), var(--panel));
+    font-family:'Cinzel',serif; font-size:15px; color:var(--gold-bright);
+    letter-spacing:.03em;
+  }
+  .daily-clear.inactive{color:var(--parchment-dim); border-color:var(--line); background:var(--panel); font-family:'Inter',sans-serif; font-size:13px;}
+
+  .footnote{
+    text-align:center; margin-top:26px; font-size:11.5px; color:var(--parchment-dim);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .xpfill{transition:none;}
+  }
+
+  /* seal burst */
+  @keyframes sealpop{
+    0%{transform:scale(0.4); opacity:0;}
+    55%{transform:scale(1.15); opacity:1;}
+    100%{transform:scale(1); opacity:0;}
+  }
+  .seal{
+    position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-family:'Cinzel',serif; font-size:15px; letter-spacing:.1em;
+    color:var(--gold-bright); background:rgba(21,19,31,.92);
+    border:1px solid var(--gold); border-radius:10px;
+    padding:14px 22px; pointer-events:none; z-index:50;
+    animation:sealpop 1.1s ease forwards;
+    text-transform:uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="charcard">
+    <p class="eyebrow">Aura</p>
+    <h1 id="charTitle">Level 1 — Novice</h1>
+    <div class="statrow">
+      <div class="lvlbadge" id="lvlBadge">1</div>
+      <div class="xpblock">
+        <div class="xplabel"><span id="xpText">0 / 100 XP</span><span id="xpToNext"></span></div>
+        <div class="xpbar"><div class="xpfill" id="xpFill" style="width:0%"></div></div>
+      </div>
+      <div class="streakblock">🔥 <b id="streakNum">0</b>&nbsp;day streak</div>
+    </div>
+  </div>
+
+  <div class="section-label">Today's Quests</div>
+
+  <!-- QUEST 1: STUDY -->
+  <div class="quest" id="q-study">
+    <div class="quest-check" id="check-study" onclick="toggleQuest('study')">✓</div>
+    <div class="quest-body">
+      <p class="quest-title"><span class="quest-icon">📖</span>Focused Study</p>
+      <p class="quest-desc">30 uninterrupted minutes. Phone face-down, one subject, no tab-switching.</p>
+      <p class="quest-xp">+25 XP</p>
+      <div class="quest-extra timer-row">
+        <span class="timer-display" id="timerDisplay">30:00</span>
+        <button class="btn" id="timerBtn" onclick="toggleTimer()">Start</button>
+        <button class="btn btn-ghost" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUEST 2: EXERCISE -->
+  <div class="quest" id="q-exercise">
+    <div class="quest-check" id="check-exercise" onclick="toggleQuest('exercise')">✓</div>
+    <div class="quest-body">
+      <p class="quest-title"><span class="quest-icon">💪</span>Body Training</p>
+      <p class="quest-desc">No gym needed — room-friendly. Pick any combo that adds up to ~15 minutes.</p>
+      <p class="quest-xp">+25 XP</p>
+      <div class="quest-extra exlist" id="exList"></div>
+    </div>
+  </div>
+
+  <!-- QUEST 3: SOCIAL / CHARACTER -->
+  <div class="quest" id="q-social">
+    <div class="quest-check" id="check-social" onclick="toggleQuest('social')">✓</div>
+    <div class="quest-body">
+      <p class="quest-title"><span class="quest-icon">🗝️</span>Character Quest</p>
+      <p class="quest-desc">A small, real-world social rep. Hostel-sized, low-pressure, still counts.</p>
+      <p class="quest-xp">+25 XP</p>
+      <div class="quest-extra">
+        <div class="mission-box" id="missionText">Loading mission…</div>
+        <button class="btn btn-ghost reroll" id="rerollBtn" onclick="rerollMission()">🎲 Swap mission (1 left today)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="daily-clear" id="dailyClear">Complete all three to bank the Daily Clear bonus (+25 XP)</div>
+
+  <p class="footnote">Progress saves automatically on this device.</p>
+</div>
+
+<script>
+const EXERCISES = [
+  "20 bodyweight squats",
+  "15 push-ups (knee push-ups count)",
+  "30-second plank",
+  "20 lunges (each leg)",
+  "3 flights of hostel stairs, brisk",
+  "1 min jumping jacks",
+  "20 sit-ups",
+  "5 min brisk walk around the block"
+];
+
+const MISSIONS = [
+  "Ask one roommate or hostel-mate a genuine question about their day — then actually listen to the answer.",
+  "Sit with a different group at the mess for one meal today.",
+  "Give one specific, honest compliment to someone you don't usually talk to.",
+  "Start a conversation with someone in your wing you've never really spoken to.",
+  "Join a common-room activity (TT, cricket, cards, whatever's happening) for 15 minutes.",
+  "Ask a classmate a doubt out loud instead of just googling it.",
+  "Call or voice-note one friend or family member you haven't spoken to in a while.",
+  "Offer to help a hostel-mate with something small — notes, a task, carrying something.",
+  "Say hello and make eye contact with 3 people you'd normally just walk past.",
+  "Share one thing you're currently working on or learning with someone, unprompted.",
+  "Eat a meal without your phone out, and talk to whoever's at the table.",
+  "Invite someone to do something with you — walk, tea, cricket, anything — even if you expect a 'maybe'."
+];
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function dateFromKey(k){ return new Date(k+'T00:00:00'); }
+function daysBetween(a,b){ return Math.round((dateFromKey(b)-dateFromKey(a))/86400000); }
+
+let character = { xp:0, level:1, streak:0, longestStreak:0, lastClearDate:null };
+let day = { study:false, exercise:false, social:false, missionIndex:0, rerollsLeft:1, exChecks:[] };
+const TODAY = todayKey();
+let timerInterval = null;
+let timerSeconds = 30*60;
+let timerRunning = false;
+
+function loadState(){
+  try{
+    const c = localStorage.getItem('aura:character');
+    if(c) character = JSON.parse(c);
+  }catch(e){ /* not found yet, use defaults */ }
+  try{
+    const d = localStorage.getItem('aura:day:'+TODAY);
+    if(d){
+      day = JSON.parse(d);
+    } else {
+      // fresh day — seed a deterministic mission index from date so it's stable on reload
+      const seed = TODAY.split('-').reduce((a,n)=>a+parseInt(n),0);
+      day.missionIndex = seed % MISSIONS.length;
+      day.rerollsLeft = 1;
+      day.exChecks = new Array(EXERCISES.length).fill(false);
+      saveDay();
+    }
+  }catch(e){
+    const seed = TODAY.split('-').reduce((a,n)=>a+parseInt(n),0);
+    day.missionIndex = seed % MISSIONS.length;
+  }
+  if(!day.exChecks || day.exChecks.length !== EXERCISES.length){
+    day.exChecks = new Array(EXERCISES.length).fill(false);
+  }
+  render();
+}
+
+function saveCharacter(){
+  try{ localStorage.setItem('aura:character', JSON.stringify(character)); }
+  catch(e){ console.error('save character failed', e); }
+}
+function saveDay(){
+  try{ localStorage.setItem('aura:day:'+TODAY, JSON.stringify(day)); }
+  catch(e){ console.error('save day failed', e); }
+}
+
+function xpForLevel(level){ return level*100; } // xp needed to go from `level` to `level+1`
+function levelTitle(level){
+  if(level<3) return "Novice";
+  if(level<6) return "Apprentice";
+  if(level<10) return "Adept";
+  if(level<15) return "Veteran";
+  if(level<21) return "Champion";
+  return "Legend";
+}
+
+function recalcLevel(){
+  let level = 1, xp = character.xp, remaining = xp;
+  while(remaining >= xpForLevel(level)){
+    remaining -= xpForLevel(level);
+    level++;
+  }
+  character.level = level;
+  return { level, into: remaining, need: xpForLevel(level) };
+}
+
+function showSeal(text){
+  const s = document.createElement('div');
+  s.className='seal';
+  s.textContent=text;
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),1100);
+}
+
+async function toggleQuest(name){
+  day[name] = !day[name];
+  if(day[name]){
+    character.xp += 25;
+    showSeal((name==='study'?'Study':name==='exercise'?'Training':'Character')+' Quest Complete +25 XP');
+  } else {
+    character.xp = Math.max(0, character.xp - 25);
+  }
+  await checkDailyClear();
+  await saveDay();
+  await saveCharacter();
+  render();
+}
+
+async function checkDailyClear(){
+  const allDone = day.study && day.exercise && day.social;
+  if(allDone && character.lastClearDate !== TODAY){
+    character.xp += 25;
+    const prevDate = character.lastClearDate;
+    if(prevDate && daysBetween(prevDate, TODAY) === 1){
+      character.streak += 1;
+    } else if(prevDate === TODAY){
+      // already counted
+    } else {
+      character.streak = 1;
+    }
+    character.longestStreak = Math.max(character.longestStreak||0, character.streak);
+    character.lastClearDate = TODAY;
+    setTimeout(()=>showSeal('DAILY CLEAR — Streak '+character.streak), 250);
+  } else if(!allDone && character.lastClearDate === TODAY){
+    // unchecked something after clearing today — revoke bonus and streak credit for today
+    character.xp = Math.max(0, character.xp - 25);
+    character.streak = Math.max(0, character.streak - 1);
+    character.lastClearDate = null;
+  }
+}
+
+function render(){
+  const { level, into, need } = recalcLevel();
+  document.getElementById('charTitle').textContent = `Level ${level} — ${levelTitle(level)}`;
+  document.getElementById('lvlBadge').textContent = level;
+  document.getElementById('xpText').textContent = `${into} / ${need} XP`;
+  document.getElementById('xpFill').style.width = Math.min(100,(into/need)*100)+'%';
+  document.getElementById('streakNum').textContent = character.streak||0;
+
+  ['study','exercise','social'].forEach(name=>{
+    const card = document.getElementById('q-'+name);
+    const check = document.getElementById('check-'+name);
+    if(day[name]){ card.classList.add('done'); check.textContent='✓'; }
+    else { card.classList.remove('done'); check.textContent=''; }
+  });
+
+  const clearEl = document.getElementById('dailyClear');
+  if(day.study && day.exercise && day.social){
+    clearEl.textContent = '⚜ Daily Clear banked — well fought.';
+    clearEl.classList.remove('inactive');
+  } else {
+    clearEl.textContent = 'Complete all three to bank the Daily Clear bonus (+25 XP)';
+    clearEl.classList.add('inactive');
+  }
+
+  document.getElementById('missionText').textContent = MISSIONS[day.missionIndex];
+  const rerollBtn = document.getElementById('rerollBtn');
+  rerollBtn.textContent = day.rerollsLeft>0 ? `🎲 Swap mission (${day.rerollsLeft} left today)` : 'No swaps left today';
+  rerollBtn.disabled = day.rerollsLeft<=0;
+
+  const exList = document.getElementById('exList');
+  exList.innerHTML='';
+  EXERCISES.forEach((ex,i)=>{
+    const row = document.createElement('label');
+    row.className = 'exitem'+(day.exChecks[i]?' checked':'');
+    row.innerHTML = `<input type="checkbox" ${day.exChecks[i]?'checked':''} onchange="toggleEx(${i})"/> ${ex}`;
+    exList.appendChild(row);
+  });
+}
+
+async function toggleEx(i){
+  day.exChecks[i] = !day.exChecks[i];
+  await saveDay();
+  render();
+}
+
+async function rerollMission(){
+  if(day.rerollsLeft<=0) return;
+  let next;
+  do{ next = Math.floor(Math.random()*MISSIONS.length); } while(next===day.missionIndex);
+  day.missionIndex = next;
+  day.rerollsLeft -= 1;
+  await saveDay();
+  render();
+}
+
+// --- timer ---
+function formatTime(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function toggleTimer(){
+  const btn = document.getElementById('timerBtn');
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning=false;
+    btn.textContent='Resume';
+  } else {
+    timerRunning=true;
+    btn.textContent='Pause';
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+      if(timerSeconds<=0){
+        clearInterval(timerInterval);
+        timerRunning=false;
+        document.getElementById('timerBtn').textContent='Start';
+        document.getElementById('timerBtn').disabled=true;
+        if(!day.study) toggleQuest('study');
+      }
+    },1000);
+  }
+}
+function resetTimer(){
+  clearInterval(timerInterval);
+  timerRunning=false;
+  timerSeconds=30*60;
+  document.getElementById('timerDisplay').textContent=formatTime(timerSeconds);
+  document.getElementById('timerBtn').textContent='Start';
+  document.getElementById('timerBtn').disabled=false;
+}
+
+loadState();
+</script>
+</body>
+</html>
